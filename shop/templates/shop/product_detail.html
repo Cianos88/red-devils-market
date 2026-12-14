@@ -1,0 +1,48 @@
+{% extends "shop/base.html" %}
+
+{% block title %}{{ product.name }} | Red Devils Market{% endblock %}
+
+{% block content %}
+<p class="eyebrow"><a href="{% url 'store_detail' product.store.pk %}">{{ product.store.name }}</a></p>
+<h1>{{ product.name }}</h1>
+<p class="lead">{{ product.description|default:"A supporter favourite." }}</p>
+<p><strong>€{{ product.price }}</strong> · {{ product.stock }} in stock</p>
+{% if user.is_authenticated and user.profile.role == "buyer" and product.stock > 0 %}
+    <form class="inline-form" method="post" action="{% url 'cart_add' product.pk %}">
+        {% csrf_token %}
+        <label for="quantity">Quantity</label>
+        <input id="quantity" name="quantity" type="number" min="1" max="{{ product.stock }}" value="1">
+        <button class="button" type="submit">Add to cart</button>
+    </form>
+{% elif not user.is_authenticated %}
+    <p><a href="{% url 'login' %}">Log in</a> as a buyer to add this product to your cart.</p>
+{% endif %}
+
+<section class="reviews">
+    <h2>Reviews</h2>
+    {% for review in reviews %}
+        <article class="card review-card">
+            <p><strong>{{ review.rating }}/5</strong> · {{ review.buyer.username }}
+                {% if review.verified_purchase %}<span class="badge">Verified purchase</span>{% else %}<span class="badge badge-muted">Unverified</span>{% endif %}
+            </p>
+            <p>{{ review.comment }}</p>
+        </article>
+    {% empty %}
+        <p>No reviews yet.</p>
+    {% endfor %}
+</section>
+
+{% if user.is_authenticated and user.profile.role == "buyer" %}
+    <section class="form-panel review-form">
+        <h2>Leave a review</h2>
+        <form method="post" action="{% url 'review_create' product.pk %}">
+            {% csrf_token %}
+            {% if review_form %}{{ review_form.as_p }}{% else %}
+                <p><label for="rating">Rating (1 to 5)</label><input id="rating" name="rating" type="number" min="1" max="5" required></p>
+                <p><label for="comment">Comment</label><textarea id="comment" name="comment" rows="4" required></textarea></p>
+            {% endif %}
+            <button class="button" type="submit">Submit review</button>
+        </form>
+    </section>
+{% endif %}
+{% endblock %}

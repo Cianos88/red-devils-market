@@ -1,0 +1,16 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Create account | Red Devils Market{% endblock %}
+
+{% block content %}
+<section class="form-panel">
+    <p class="eyebrow">Join the market</p>
+    <h1>Create an account</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button" type="submit">Create account</button>
+    </form>
+    <p>Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+</section>
+{% endblock %}

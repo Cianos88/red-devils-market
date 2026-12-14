@@ -1,0 +1,43 @@
+{% extends "shop/base.html" %}
+
+{% block title %}{{ store.name }} | Red Devils Market{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Supporter store</p>
+<h1>{{ store.name }}</h1>
+<p class="lead">{{ store.description|default:"Independent supporter goods." }}</p>
+{% if user.is_authenticated and user == store.owner %}
+    <div class="actions">
+        <a class="button" href="{% url 'product_create' store.pk %}">Add product</a>
+        <a class="button button-secondary" href="{% url 'store_edit' store.pk %}">Edit store</a>
+    </div>
+{% endif %}
+<h2>Products</h2>
+<div class="product-grid">
+    {% for product in products %}
+        <article class="card product-card">
+            <p class="card-label">{{ product.stock }} in stock</p>
+            {% if product.is_active %}
+                <h3><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h3>
+            {% else %}
+                <h3>{{ product.name }} (inactive)</h3>
+            {% endif %}
+            <p>{{ product.description }}</p>
+            <div class="card-bottom">
+                <strong>€{{ product.price }}</strong>
+                {% if user.is_authenticated and user.profile.role == "buyer" %}
+                    <a href="{% url 'product_detail' product.pk %}">View product</a>
+                {% endif %}
+                {% if user.is_authenticated and user == store.owner %}
+                    <span class="actions-inline">
+                        <a href="{% url 'product_edit' product.pk %}">Edit</a>
+                        <a href="{% url 'product_delete' product.pk %}">Delete</a>
+                    </span>
+                {% endif %}
+            </div>
+        </article>
+    {% empty %}
+        <p>This store has no products available at the moment.</p>
+    {% endfor %}
+</div>
+{% endblock %}

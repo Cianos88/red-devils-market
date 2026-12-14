@@ -1,0 +1,34 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Red Devils Market{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <p class="eyebrow">Supporter-owned stores</p>
+    <h1>Find something for match day.</h1>
+    <p>Browse products from independent Manchester United supporter stores.</p>
+    <a class="button" href="{% url 'store_list' %}">Browse stores</a>
+</section>
+
+<section class="section-heading">
+    <div>
+        <p class="eyebrow">From our vendors</p>
+        <h2>Latest products</h2>
+    </div>
+</section>
+<div class="product-grid">
+    {% for product in products %}
+        <article class="card product-card">
+            <p class="card-label">{{ product.store.name }}</p>
+            <h3><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h3>
+            <p>{{ product.description|default:"A supporter favourite." }}</p>
+            <div class="card-bottom">
+                <strong>€{{ product.price }}</strong>
+                <a href="{% url 'store_detail' product.store.pk %}">View store</a>
+            </div>
+        </article>
+    {% empty %}
+        <p>No products are available yet. Vendors can add products from their dashboard.</p>
+    {% endfor %}
+</div>
+{% endblock %}

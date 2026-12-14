@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920">
+<rect width="1200" height="920" fill="#f7f5f0"/>
+<style>text{font-family:Arial,sans-serif;fill:#25232a}.title{font-size:28px;font-weight:bold}.sub{font-size:17px;font-weight:bold;fill:#9d1730}.actor{fill:#9d1730}.actorText{font-size:16px;font-weight:bold;fill:#fff}.lifeline{stroke:#b9b2a7;stroke-width:1.5;stroke-dasharray:6 6}.msg{stroke:#665942;stroke-width:2;marker-end:url(#arrow)}.reply{stroke:#9d1730;stroke-width:2;stroke-dasharray:6 4;marker-end:url(#arrowRed)}.label{font-size:14px}.panel{fill:#fff;stroke:#ded8ce;stroke-width:1.5;rx:10}.note{font-size:13px;fill:#6b6870}</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#665942"/></marker><marker id="arrowRed" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#9d1730"/></marker></defs>
+<text x="600" y="45" text-anchor="middle" class="title">Vendor store and product CRUD sequences</text>
+<g><rect class="actor" x="55" y="75" width="210" height="42" rx="8"/><text class="actorText" x="160" y="102" text-anchor="middle">Vendor</text><rect class="actor" x="355" y="75" width="210" height="42" rx="8"/><text class="actorText" x="460" y="102" text-anchor="middle">Browser</text><rect class="actor" x="655" y="75" width="210" height="42" rx="8"/><text class="actorText" x="760" y="102" text-anchor="middle">Django view</text><rect class="actor" x="955" y="75" width="210" height="42" rx="8"/><text class="actorText" x="1060" y="102" text-anchor="middle">Database</text></g>
+<path class="lifeline" d="M160 117 V880 M460 117 V880 M760 117 V880 M1060 117 V880"/>
+<rect class="panel" x="30" y="140" width="1140" height="170"/><text class="sub" x="52" y="170">CREATE</text>
+<path class="msg" d="M160 195 H460"/><text class="label" x="220" y="188">Request add form</text>
+<path class="msg" d="M460 225 H760"/><text class="label" x="525" y="218">POST valid store/product form</text>
+<path class="msg" d="M760 255 H1060"/><text class="label" x="800" y="248">Check role, assign vendor, save</text>
+<path class="reply" d="M1060 278 H460"/><text class="label" x="570" y="271">Saved; redirect to dashboard/store</text>
+<rect class="panel" x="30" y="325" width="1140" height="155"/><text class="sub" x="52" y="355">READ</text>
+<path class="msg" d="M160 385 H460"/><text class="label" x="220" y="378">Open dashboard/store</text>
+<path class="msg" d="M460 415 H760"/><text class="label" x="520" y="408">GET own stores/products</text>
+<path class="msg" d="M760 445 H1060"/><text class="label" x="812" y="438">Filter by owner_id</text>
+<path class="reply" d="M1060 463 H460"/><text class="label" x="560" y="457">Return matching records</text>
+<rect class="panel" x="30" y="495" width="1140" height="170"/><text class="sub" x="52" y="525">UPDATE</text>
+<path class="msg" d="M160 550 H460"/><text class="label" x="210" y="543">Submit edit form</text>
+<path class="msg" d="M460 580 H760"/><text class="label" x="530" y="573">POST changes</text>
+<path class="msg" d="M760 610 H1060"/><text class="label" x="800" y="603">Find record by id and owner_id</text>
+<path class="reply" d="M1060 638 H460"/><text class="label" x="565" y="632">Save changes; redirect, or return 404</text>
+<rect class="panel" x="30" y="680" width="1140" height="190"/><text class="sub" x="52" y="710">DELETE</text>
+<path class="msg" d="M160 735 H460"/><text class="label" x="206" y="728">Confirm deletion with POST</text>
+<path class="msg" d="M460 765 H760"/><text class="label" x="520" y="758">Check role and ownership</text>
+<path class="msg" d="M760 795 H1060"/><text class="label" x="815" y="788">Delete selected record</text>
+<path class="reply" d="M1060 823 H460"/><text class="label" x="580" y="817">Deleted; redirect to dashboard/store</text>
+<text class="note" x="54" y="852">Vendor views require login, a vendor role, and ownership of the store/product.</text>
+</svg>

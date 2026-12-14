@@ -1,0 +1,28 @@
+{% extends "shop/base.html" %}
+
+{% block title %}My stores | Red Devils Market{% endblock %}
+
+{% block content %}
+<div class="section-heading">
+    <div>
+        <p class="eyebrow">Vendor dashboard</p>
+        <h1>My stores</h1>
+    </div>
+    <a class="button" href="{% url 'store_create' %}">Add a store</a>
+</div>
+<div class="product-grid">
+    {% for store in stores %}
+        <article class="card">
+            <h2><a href="{% url 'store_detail' store.pk %}">{{ store.name }}</a></h2>
+            <p>{{ store.description|default:"No description added." }}</p>
+            <div class="actions">
+                <a href="{% url 'store_edit' store.pk %}">Edit</a>
+                <a href="{% url 'store_delete' store.pk %}">Delete</a>
+                <a href="{% url 'product_create' store.pk %}">Add product</a>
+            </div>
+        </article>
+    {% empty %}
+        <p>You have not added a store yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

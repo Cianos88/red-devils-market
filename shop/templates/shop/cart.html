@@ -1,0 +1,42 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Your cart | Red Devils Market{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Ready for match day?</p>
+<h1>Your cart</h1>
+{% if items %}
+    <div class="cart-list">
+        {% for item in items %}
+            <article class="card cart-item">
+                <div>
+                    <h2><a href="{% url 'product_detail' item.product.pk %}">{{ item.product.name }}</a></h2>
+                    <p>{{ item.product.store.name }} · €{{ item.product.price }} each</p>
+                    {% if item.quantity > item.product.stock %}<p class="error-text">Only {{ item.product.stock }} remain in stock.</p>{% endif %}
+                </div>
+                <div class="cart-controls">
+                    <form method="post" action="{% url 'cart_update' item.product.pk %}">
+                        {% csrf_token %}
+                        <label for="quantity-{{ item.product.pk }}">Qty</label>
+                        <input id="quantity-{{ item.product.pk }}" name="quantity" type="number" min="1" max="{{ item.product.stock }}" value="{{ item.quantity }}">
+                        <button class="button button-secondary" type="submit">Update</button>
+                    </form>
+                    <form method="post" action="{% url 'cart_remove' item.product.pk %}">
+                        {% csrf_token %}
+                        <button class="text-button" type="submit">Remove</button>
+                    </form>
+                </div>
+                <strong>€{{ item.subtotal }}</strong>
+            </article>
+        {% endfor %}
+    </div>
+    <div class="cart-total"><strong>Subtotal: €{{ total }}</strong></div>
+    <form method="post" action="{% url 'checkout' %}">
+        {% csrf_token %}
+        <button class="button" type="submit">Place order</button>
+    </form>
+{% else %}
+    <p>Your cart is empty.</p>
+    <a class="button" href="{% url 'home' %}">Browse products</a>
+{% endif %}
+{% endblock %}

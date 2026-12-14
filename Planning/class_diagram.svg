@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760">
+<rect width="1100" height="760" fill="#f7f5f0"/>
+<style>text{font-family:Arial,sans-serif;fill:#25232a}.title{font-size:30px;font-weight:bold}.name{font-size:18px;font-weight:bold;fill:#fff}.field{font-size:14px}.box{fill:#fff;stroke:#9d1730;stroke-width:2}.head{fill:#9d1730}.line{stroke:#665942;stroke-width:2;fill:none}.label{font-size:13px;fill:#665942}</style>
+<text x="550" y="46" text-anchor="middle" class="title">Red Devils Market - class diagram</text>
+<g transform="translate(40 100)"><rect class="box" width="230" height="170" rx="8"/><rect class="head" width="230" height="38" rx="8"/><text class="name" x="115" y="25" text-anchor="middle">User</text><text class="field" x="16" y="65">Django authentication account</text><text class="field" x="16" y="91">username, email, password hash</text><text class="field" x="16" y="117">groups and permissions</text></g>
+<g transform="translate(350 100)"><rect class="box" width="230" height="170" rx="8"/><rect class="head" width="230" height="38" rx="8"/><text class="name" x="115" y="25" text-anchor="middle">Profile</text><text class="field" x="16" y="65">user_id (one-to-one)</text><text class="field" x="16" y="91">role: buyer or vendor</text></g>
+<path class="line" d="M270 185 H350"/><text class="label" x="306" y="174">1 : 1</text>
+<g transform="translate(40 360)"><rect class="box" width="230" height="170" rx="8"/><rect class="head" width="230" height="38" rx="8"/><text class="name" x="115" y="25" text-anchor="middle">Store</text><text class="field" x="16" y="65">owner_id (vendor)</text><text class="field" x="16" y="91">name, description</text><text class="field" x="16" y="117">created_at</text></g>
+<g transform="translate(350 360)"><rect class="box" width="230" height="170" rx="8"/><rect class="head" width="230" height="38" rx="8"/><text class="name" x="115" y="25" text-anchor="middle">Product</text><text class="field" x="16" y="65">store_id</text><text class="field" x="16" y="91">name, description, price</text><text class="field" x="16" y="117">stock, is_active</text></g>
+<path class="line" d="M155 270 V360"/><text class="label" x="164" y="320">owns 1..*</text>
+<path class="line" d="M270 445 H350"/><text class="label" x="285" y="434">contains 1..*</text>
+<g transform="translate(680 100)"><rect class="box" width="230" height="170" rx="8"/><rect class="head" width="230" height="38" rx="8"/><text class="name" x="115" y="25" text-anchor="middle">Order</text><text class="field" x="16" y="65">buyer_id</text><text class="field" x="16" y="91">created_at, total</text><text class="field" x="16" y="117">placed checkout</text></g>
+<g transform="translate(680 360)"><rect class="box" width="230" height="170" rx="8"/><rect class="head" width="230" height="38" rx="8"/><text class="name" x="115" y="25" text-anchor="middle">OrderItem</text><text class="field" x="16" y="65">order_id, product_id?</text><text class="field" x="16" y="91">product_name snapshot</text><text class="field" x="16" y="117">quantity, unit_price</text></g>
+<path class="line" d="M795 270 V360"/><text class="label" x="806" y="320">has 1..*</text>
+<path class="line" d="M580 445 H680"/><text class="label" x="594" y="434">purchased in</text>
+<g transform="translate(350 590)"><rect class="box" width="230" height="145" rx="8"/><rect class="head" width="230" height="38" rx="8"/><text class="name" x="115" y="25" text-anchor="middle">Review</text><text class="field" x="16" y="65">buyer_id, product_id</text><text class="field" x="16" y="91">rating, comment</text><text class="field" x="16" y="117">verified_purchase</text></g>
+<path class="line" d="M465 530 V590"/><text class="label" x="475" y="565">has reviews</text>
+<path class="line" d="M580 652 H920 V445 H910"/><text class="label" x="775" y="641">buyer and product feedback</text>
+<path class="line" d="M465 270 V310 H155 V360"/><text class="label" x="280" y="300">vendor owns stores</text>
+</svg>

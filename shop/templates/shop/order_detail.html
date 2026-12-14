@@ -1,0 +1,19 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Order {{ order.pk }} | Red Devils Market{% endblock %}
+
+{% block content %}
+<p class="eyebrow">Order {{ order.pk }}</p>
+<h1>Thanks for your order, {{ order.buyer.username }}.</h1>
+<p>Placed {{ order.created_at|date:"j F Y, H:i" }}</p>
+<div class="cart-list">
+    {% for item in order.items.all %}
+        <article class="card cart-item">
+            <div><h2>{{ item.product_name }}</h2><p>Quantity: {{ item.quantity }} · €{{ item.unit_price }} each</p></div>
+            <strong>€{{ item.line_total }}</strong>
+        </article>
+    {% endfor %}
+</div>
+<p class="cart-total"><strong>Total: €{{ order.total }}</strong></p>
+<a class="button" href="{% url 'home' %}">Continue shopping</a>
+{% endblock %}

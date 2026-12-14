@@ -1,0 +1,16 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Log in | Red Devils Market{% endblock %}
+
+{% block content %}
+<section class="form-panel">
+    <p class="eyebrow">Welcome back</p>
+    <h1>Log in</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button" type="submit">Log in</button>
+    </form>
+    <p><a href="{% url 'shop_password_reset' %}">Forgot your password?</a></p>
+</section>
+{% endblock %}

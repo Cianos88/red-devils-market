@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Red Devils Market{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'shop/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">Red Devils Market</a>
+        <nav aria-label="Main navigation">
+            <a href="{% url 'home' %}">Products</a>
+            <a href="{% url 'store_list' %}">Stores</a>
+            {% if user.is_authenticated %}
+                {% if user.profile.role == "vendor" %}
+                    <a href="{% url 'vendor_dashboard' %}">My stores</a>
+                {% elif user.profile.role == "buyer" %}
+                    <a href="{% url 'cart_detail' %}">Cart</a>
+                {% endif %}
+                <form class="nav-form" method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-link" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'register' %}">Create account</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="page-shell">
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer">Red Devils Market · Made for match-day supporters</footer>
+</body>
+</html>
