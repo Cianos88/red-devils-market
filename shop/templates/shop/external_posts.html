@@ -1,0 +1,27 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Community posts | Red Devils Market{% endblock %}
+
+{% block content %}
+<section class="section-heading">
+    <div>
+        <p class="eyebrow">External API example</p>
+        <h1>Sample posts</h1>
+        <p>Posts are loaded from JSONPlaceholder for demonstration.</p>
+    </div>
+</section>
+
+{% if posts %}
+    <div class="product-grid">
+        {% for post in posts %}
+            <article class="card">
+                <p class="card-label">Sample user {{ post.user_id }}</p>
+                <h2>{{ post.title }}</h2>
+                <p>{{ post.body }}</p>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>Posts could not be loaded at this time.</p>
+{% endif %}
+{% endblock %}

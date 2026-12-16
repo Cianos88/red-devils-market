@@ -13,6 +13,7 @@
         <nav aria-label="Main navigation">
             <a href="{% url 'home' %}">Products</a>
             <a href="{% url 'store_list' %}">Stores</a>
+            <a href="{% url 'external_posts' %}">Sample posts</a>
             {% if user.is_authenticated %}
                 {% if user.profile.role == "vendor" %}
                     <a href="{% url 'vendor_dashboard' %}">My stores</a>

@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .decorators import role_required
 from .forms import ProductForm, RegistrationForm, ReviewForm, StoreForm
+from .functions.jsonplaceholder import get_posts
 from .models import Order, OrderItem, Product, Profile, Review, Store
 
 
@@ -17,6 +18,13 @@ def home(request):
     """Display active products from all stores."""
     products = Product.objects.filter(is_active=True, stock__gt=0).select_related("store")
     return render(request, "shop/home.html", {"products": products})
+
+
+def external_posts(request):
+    """Display sample posts retrieved from JSONPlaceholder."""
+    user_id = request.GET.get("userId")
+    posts = get_posts(user_id=user_id)
+    return render(request, "shop/external_posts.html", {"posts": posts})
 
 
 def register(request):

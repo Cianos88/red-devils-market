@@ -1,3 +1,4 @@
+from base64 import b64encode
 from datetime import datetime, timedelta
 from decimal import Decimal
 from urllib.parse import urlsplit
@@ -7,9 +8,13 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from unittest.mock import Mock, patch
+
+from rest_framework.test import APIClient
 
 from .models import Order, OrderItem, Product, Profile, Review, Store
 from .roles import assign_role_group
+from .functions.jsonplaceholder import POSTS_URL, get_posts
 
 
 User = get_user_model()
@@ -339,7 +344,10 @@ class ShopFlowTests(TestCase):
 
         response = self.client.post(
             confirm_path,
-            {"new_password1": "AnotherGoodPassword123!", "new_password2": "AnotherGoodPassword123!"},
+            {
+                "new_password1": "AnotherGoodPassword123!",
+                "new_password2": "AnotherGoodPassword123!",
+            },
             follow=True,
         )
         self.assertRedirects(response, reverse("shop_password_reset_complete"))
@@ -374,3 +382,264 @@ class ShopFlowTests(TestCase):
         response = self.client.get(reverse("cart_detail"))
 
         self.assertEqual(response.status_code, 403)
+
+
+class ShopApiTests(TestCase):
+    """Test API permissions, ownership rules and serialized responses."""
+
+    def create_user(self, username, role):
+        """Create a user with a buyer or vendor profile."""
+        user = User.objects.create_user(
+            username=username,
+            email=f"{username}@example.com",
+            password="GoodPassword123!",
+        )
+        Profile.objects.create(user=user, role=role)
+        assign_role_group(user, role)
+        return user
+
+    def setUp(self):
+        """Create buyer and vendor accounts and their test stores."""
+        self.api = APIClient()
+        self.vendor = self.create_user("api_vendor", Profile.Role.VENDOR)
+        self.other_vendor = self.create_user("api_other_vendor", Profile.Role.VENDOR)
+        self.buyer = self.create_user("api_buyer", Profile.Role.BUYER)
+        self.store = Store.objects.create(owner=self.vendor, name="Stretford Goods")
+        self.other_store = Store.objects.create(
+            owner=self.other_vendor,
+            name="Old Trafford Finds",
+        )
+        self.product = Product.objects.create(
+            store=self.store,
+            name="United scarf",
+            description="A red match-day scarf.",
+            price=Decimal("20.00"),
+            stock=4,
+        )
+
+    def test_authenticated_vendor_can_create_a_store(self):
+        """Check that a vendor can create a store through the API."""
+        self.api.force_authenticate(user=self.vendor)
+
+        response = self.api.post(
+            reverse("api_create_store"),
+            {"name": "Stretford End Shop", "description": "Match-day gear."},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        store = Store.objects.get(name="Stretford End Shop")
+        self.assertEqual(store.owner, self.vendor)
+        self.assertEqual(response.data["vendor"], self.vendor.username)
+
+    def test_buyer_cannot_create_a_store(self):
+        """Check that buyer accounts cannot use vendor-only API operations."""
+        self.api.force_authenticate(user=self.buyer)
+
+        response = self.api.post(
+            reverse("api_create_store"),
+            {"name": "Buyer Shop", "description": "Not allowed."},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Store.objects.filter(name="Buyer Shop").exists())
+
+    def test_anonymous_user_cannot_create_a_store(self):
+        """Check that store creation requires authentication."""
+        response = self.api.post(
+            reverse("api_create_store"),
+            {"name": "Anonymous Shop", "description": "Not allowed."},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 401)
+        self.assertFalse(Store.objects.filter(name="Anonymous Shop").exists())
+
+    def test_basic_authentication_allows_a_vendor_to_read_their_stores(self):
+        """Check that vendors can authenticate to the API with Basic Auth."""
+        credentials = b64encode(b"api_vendor:GoodPassword123!").decode("ascii")
+        self.api.credentials(HTTP_AUTHORIZATION=f"Basic {credentials}")
+
+        response = self.api.get(reverse("api_vendor_stores", args=[self.vendor.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data[0]["name"], self.store.name)
+
+    def test_vendor_can_add_product_to_their_own_store(self):
+        """Check that a vendor can add a product to an owned store."""
+        self.api.force_authenticate(user=self.vendor)
+
+        response = self.api.post(
+            reverse("api_create_product", args=[self.store.pk]),
+            {
+                "name": "Home shirt",
+                "description": "A red shirt.",
+                "price": "65.00",
+                "stock": 3,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        product = Product.objects.get(name="Home shirt")
+        self.assertEqual(product.store, self.store)
+
+    def test_vendor_cannot_add_product_to_another_vendors_store(self):
+        """Check that a vendor cannot create products in another store."""
+        self.api.force_authenticate(user=self.vendor)
+
+        response = self.api.post(
+            reverse("api_create_product", args=[self.other_store.pk]),
+            {
+                "name": "Away shirt",
+                "description": "A white shirt.",
+                "price": "60.00",
+                "stock": 2,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Product.objects.filter(name="Away shirt").exists())
+
+    def test_api_rejects_a_product_with_a_non_positive_price(self):
+        """Check that API validation matches the website's price rule."""
+        self.api.force_authenticate(user=self.vendor)
+
+        response = self.api.post(
+            reverse("api_create_product", args=[self.store.pk]),
+            {
+                "name": "Free shirt",
+                "description": "Invalid price.",
+                "price": "0.00",
+                "stock": 1,
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Product.objects.filter(name="Free shirt").exists())
+
+    def test_buyers_and_vendors_can_retrieve_stores_and_available_products(self):
+        """Check that both shop roles can read store and product data."""
+        unavailable = Product.objects.create(
+            store=self.store,
+            name="Sold out shirt",
+            price=Decimal("30.00"),
+            stock=0,
+        )
+        for user in (self.buyer, self.vendor):
+            with self.subTest(role=user.profile.role):
+                self.api.force_authenticate(user=user)
+                stores_response = self.api.get(
+                    reverse("api_vendor_stores", args=[self.vendor.pk])
+                )
+                products_response = self.api.get(
+                    reverse("api_store_products", args=[self.store.pk])
+                )
+                self.assertEqual(stores_response.status_code, 200)
+                self.assertEqual(stores_response.data[0]["name"], self.store.name)
+                self.assertEqual(products_response.status_code, 200)
+                self.assertEqual(
+                    [item["name"] for item in products_response.data],
+                    [self.product.name],
+                )
+        self.assertTrue(Product.objects.filter(pk=unavailable.pk).exists())
+
+    def test_vendor_can_retrieve_only_reviews_for_their_products(self):
+        """Check that reviews are limited to products owned by the vendor."""
+        other_product = Product.objects.create(
+            store=self.other_store,
+            name="Other vendor scarf",
+            price=Decimal("15.00"),
+            stock=1,
+        )
+        own_review = Review.objects.create(
+            buyer=self.buyer,
+            product=self.product,
+            rating=5,
+            comment="Great scarf.",
+            verified_purchase=True,
+        )
+        Review.objects.create(
+            buyer=self.buyer,
+            product=other_product,
+            rating=3,
+            comment="Another shop's product.",
+        )
+        self.api.force_authenticate(user=self.vendor)
+
+        response = self.api.get(reverse("api_vendor_reviews"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["id"], own_review.pk)
+        self.assertTrue(response.data[0]["verified_purchase"])
+
+    def test_buyer_cannot_retrieve_vendor_reviews(self):
+        """Check that the reviews endpoint is restricted to vendor accounts."""
+        self.api.force_authenticate(user=self.buyer)
+
+        response = self.api.get(reverse("api_vendor_reviews"))
+
+        self.assertEqual(response.status_code, 403)
+
+
+class ExternalPostsTests(TestCase):
+    """Test the JSONPlaceholder helper and posts page."""
+
+    @patch("shop.functions.jsonplaceholder.requests.get")
+    def test_get_posts_parses_fields_and_filters_by_user(self, mock_get):
+        """Check that posts are parsed and the optional user ID is sent."""
+        response = Mock()
+        response.json.return_value = [
+            {"id": 4, "title": "Match report", "body": "United won.", "userId": 1}
+        ]
+        mock_get.return_value = response
+
+        posts = get_posts(user_id=1)
+
+        mock_get.assert_called_once_with(
+            POSTS_URL,
+            params={"userId": 1},
+            timeout=10,
+        )
+        response.raise_for_status.assert_called_once_with()
+        self.assertEqual(
+            posts,
+            [{"id": 4, "title": "Match report", "body": "United won.", "user_id": 1}],
+        )
+
+    @patch("shop.functions.jsonplaceholder.requests.get")
+    def test_get_posts_returns_an_empty_list_on_request_failure(self, mock_get):
+        """Check that an external API failure is handled without raising an error."""
+        import requests
+
+        mock_get.side_effect = requests.Timeout("API timeout")
+
+        self.assertEqual(get_posts(), [])
+
+    @patch("shop.views.get_posts")
+    def test_external_posts_page_displays_posts_and_passes_user_filter(self, mock_get_posts):
+        """Check that the view renders posts and forwards an optional user ID."""
+        mock_get_posts.return_value = [
+            {"id": 1, "title": "Match report", "body": "United won.", "user_id": 1}
+        ]
+
+        response = self.client.get(reverse("external_posts"), {"userId": "1"})
+
+        mock_get_posts.assert_called_once_with(user_id="1")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Match report")
+        self.assertContains(response, "United won.")
+        self.assertContains(response, "Sample user 1")
+
+    @patch("shop.views.get_posts", return_value=[])
+    def test_external_posts_page_shows_fallback_when_posts_are_unavailable(self, mock_get_posts):
+        """Check that the page has a clear message when posts cannot be loaded."""
+        response = self.client.get(reverse("external_posts"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Posts could not be loaded at this time.")
+

@@ -1,10 +1,10 @@
-# Django eCommerce Application - Part 1
+# Django eCommerce Application - Part 2
 
 ## Project goal
 
 Build Red Devils Market, a new Django application where buyers can shop across Manchester United supporter stores, vendors can manage their own stores and products, and buyers can check out and review products.
 
-The assignment calls for a new Django project and app.
+Part 2 extends the existing Django project and app with a REST API and an external API integration.
 
 ## Users and access
 
@@ -117,3 +117,12 @@ The assignment also asks for research answers covering:
 - What RESTful APIs are, how they work and what they are used for, with at least four advantages and four disadvantages.
 
 The answers are provided separately from the application plan in `research_answers.md`.
+
+## Part 2 additions
+
+- Return store and in-stock product data as JSON to authenticated buyers and vendors.
+- Let authenticated vendors create stores and add products to stores they own through the REST API.
+- Let vendors retrieve reviews for their own products.
+- Use serializers for the API representation and enforce roles and store ownership before saving data.
+- Retrieve sample posts from JSONPlaceholder using a helper function in `shop/functions/jsonplaceholder.py`; accept an optional `userId` filter and show a useful fallback when the request fails.
+- Test successful requests, role restrictions, ownership boundaries, post filtering and request failures.

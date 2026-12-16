@@ -6,6 +6,7 @@ from . import views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("external-posts/", views.external_posts, name="external_posts"),
     path("register/", views.register, name="register"),
     path(
         "login/",

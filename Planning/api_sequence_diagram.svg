@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="900" viewBox="0 0 1120 900">
+  <style>
+    text { font-family: Arial, sans-serif; fill: #222; }
+    .title { font-size: 26px; font-weight: 700; }
+    .label { font-size: 16px; font-weight: 600; }
+    .small { font-size: 14px; }
+    .actor { fill: #fff; stroke: #333; stroke-width: 2; }
+    .line { stroke: #555; stroke-width: 2; stroke-dasharray: 8 7; }
+    .arrow { stroke: #333; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .return { stroke: #667085; stroke-width: 2; fill: none; stroke-dasharray: 6 5; marker-end: url(#arrow); }
+    .box { fill: #f5f5f5; stroke: #bbb; stroke-width: 1; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#333" />
+    </marker>
+  </defs>
+  <text x="560" y="42" text-anchor="middle" class="title">Red Devils Market API - Main interactions</text>
+  <rect x="55" y="74" width="150" height="52" rx="8" class="actor"/><text x="130" y="106" text-anchor="middle" class="label">Buyer / Vendor</text>
+  <rect x="265" y="74" width="155" height="52" rx="8" class="actor"/><text x="342" y="106" text-anchor="middle" class="label">DRF API</text>
+  <rect x="505" y="74" width="175" height="52" rx="8" class="actor"/><text x="592" y="106" text-anchor="middle" class="label">Role + ownership checks</text>
+  <rect x="765" y="74" width="145" height="52" rx="8" class="actor"/><text x="837" y="106" text-anchor="middle" class="label">Serializer</text>
+  <rect x="970" y="74" width="115" height="52" rx="8" class="actor"/><text x="1027" y="106" text-anchor="middle" class="label">Database</text>
+  <line x1="130" y1="126" x2="130" y2="860" class="line"/><line x1="342" y1="126" x2="342" y2="860" class="line"/><line x1="592" y1="126" x2="592" y2="860" class="line"/><line x1="837" y1="126" x2="837" y2="860" class="line"/><line x1="1027" y1="126" x2="1027" y2="860" class="line"/>
+  <rect x="45" y="147" width="1040" height="34" rx="5" class="box"/><text x="565" y="170" text-anchor="middle" class="label">Vendor creates a store</text>
+  <path d="M130 202 L342 202" class="arrow"/><text x="236" y="195" text-anchor="middle" class="small">POST /api/stores/ + credentials + JSON</text>
+  <path d="M342 234 L592 234" class="arrow"/><text x="467" y="227" text-anchor="middle" class="small">Authenticate and confirm vendor role</text>
+  <path d="M592 266 L837 266" class="arrow"/><text x="714" y="259" text-anchor="middle" class="small">Allow valid vendor data</text>
+  <path d="M837 298 L1027 298" class="arrow"/><text x="932" y="291" text-anchor="middle" class="small">Save with request.user as owner</text>
+  <path d="M1027 330 L837 330" class="return"/><path d="M837 362 L342 362" class="return"/><path d="M342 394 L130 394" class="return"/><text x="565" y="387" text-anchor="middle" class="small">201 Created + store JSON</text>
+  <rect x="45" y="423" width="1040" height="34" rx="5" class="box"/><text x="565" y="446" text-anchor="middle" class="label">Vendor adds a product to their store</text>
+  <path d="M130 480 L342 480" class="arrow"/><text x="236" y="473" text-anchor="middle" class="small">POST /api/stores/{id}/products/add/ + JSON</text>
+  <path d="M342 512 L592 512" class="arrow"/><text x="467" y="505" text-anchor="middle" class="small">Authenticate vendor and verify store ownership</text>
+  <path d="M592 544 L837 544" class="arrow"/><text x="714" y="537" text-anchor="middle" class="small">Validate product fields</text>
+  <path d="M837 576 L1027 576" class="arrow"/><text x="932" y="569" text-anchor="middle" class="small">Save product under verified store</text>
+  <path d="M1027 608 L837 608" class="return"/><path d="M837 640 L342 640" class="return"/><path d="M342 672 L130 672" class="return"/><text x="565" y="665" text-anchor="middle" class="small">201 Created + product JSON (or 400 / 404)</text>
+  <rect x="45" y="701" width="1040" height="34" rx="5" class="box"/><text x="565" y="724" text-anchor="middle" class="label">Buyer or vendor reads stores / products; vendor reads reviews</text>
+  <path d="M130 758 L342 758" class="arrow"/><text x="236" y="751" text-anchor="middle" class="small">GET endpoint + credentials</text>
+  <path d="M342 790 L592 790" class="arrow"/><text x="467" y="783" text-anchor="middle" class="small">Check role; scope vendor reviews by owner</text>
+  <path d="M592 822 L1027 822" class="arrow"/><text x="809" y="815" text-anchor="middle" class="small">Query only permitted resources</text>
+  <path d="M1027 850 L342 850" class="return"/><text x="684" y="844" text-anchor="middle" class="small">200 OK + serialized JSON results</text>
+</svg>
